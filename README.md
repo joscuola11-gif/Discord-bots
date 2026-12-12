@@ -43,33 +43,23 @@ Collega la repo (branch `claude/relaxed-cannon-kry1vq`), imposta `DISCORD_TOKEN`
 
 ### Su un server Linux (VPS) con Ubuntu o Debian
 
-Il bot si collega a Discord in uscita: non servono porte aperte e l'IP del server non va scritto da nessuna parte. Serve solo per accedere via SSH. Sul server:
+Il bot si collega a Discord in uscita: non servono porte aperte e l'IP del server non va scritto da nessuna parte. Serve solo per accedere al server (SSH o console web del provider).
+
+Sul server, da root o con `sudo`, incolla questa riga:
 
 ```bash
-# Node.js 22 e git
-sudo apt update && sudo apt install -y git curl
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs
-
-# Codice e dipendenze
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin discordbot
-sudo git clone -b claude/relaxed-cannon-kry1vq https://github.com/joscuola11-gif/Discord-bots.git /opt/discord-bots
-cd /opt/discord-bots
-sudo npm install --omit=dev
-
-# Configurazione: compila DISCORD_TOKEN e GUILD_ID, poi salva
-sudo cp .env.example .env
-sudo nano .env
-sudo chown -R discordbot:discordbot /opt/discord-bots
-sudo chmod 600 .env
-
-# Avvio automatico, anche dopo un riavvio del server
-sudo cp deploy/discord-bot.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now discord-bot
+curl -fsSL https://raw.githubusercontent.com/joscuola11-gif/Discord-bots/claude/relaxed-cannon-kry1vq/deploy/install.sh | sudo bash
 ```
 
-Per vedere cosa fa il bot: `sudo journalctl -u discord-bot -f`. Per aggiornarlo dopo una modifica: `cd /opt/discord-bots && sudo git pull && sudo npm install --omit=dev && sudo systemctl restart discord-bot`.
+Lo script (leggibile in `deploy/install.sh`) installa Node.js se manca, scarica il bot in `/opt/discord-bots`, ti chiede `DISCORD_TOKEN` e `GUILD_ID` e lo avvia come servizio systemd, anche dopo un riavvio del server. Se sei già root e `sudo` non esiste, togli `sudo` dalla riga. Rilanciandolo aggiorni il bot all'ultima versione.
+
+Comandi utili dopo l'installazione:
+
+```bash
+sudo journalctl -u discord-bot -f      # vedere cosa fa il bot
+sudo systemctl restart discord-bot     # riavviarlo
+sudo systemctl stop discord-bot        # fermarlo
+```
 
 ## Personalizzazione
 
