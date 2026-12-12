@@ -6,12 +6,11 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "node --env-file=.env src/index.js",
-    "deploy": "node --env-file=.env src/deploy-commands.js",
+    "start": "node src/index.js",
     "test": "node --test"
   },
   "engines": {
-    "node": ">=20.6"
+    "node": ">=20.12"
   },
   "dependencies": {
     "discord.js": "^14.28.1"

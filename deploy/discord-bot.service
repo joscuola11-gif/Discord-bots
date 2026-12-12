@@ -1,0 +1,16 @@
+[Unit]
+Description=Bot Discord /send-key
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=discordbot
+WorkingDirectory=/opt/discord-bots
+# Il bot legge DISCORD_TOKEN e GUILD_ID dal file /opt/discord-bots/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
