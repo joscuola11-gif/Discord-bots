@@ -5,8 +5,10 @@ Bot Discord con il comando **`/send-key`**.
 ## Come funziona
 
 1. Scrivi `/send-key` in un canale.
-2. Si apre un modulo con **due caselle di testo**.
-3. Premi **Invia**: il bot pubblica nel canale dove hai usato il comando un messaggio con i due testi, ciascuno in un blocco di codice, così hanno il pulsante **Copia** di Discord.
+2. Si apre un modulo con due caselle di testo: **Delta Key** e **Arvyn Hub Key**.
+3. Premi **Invia**: il bot pubblica nel canale dove hai usato il comando tre messaggi:
+   - **per PC**: le due chiavi in blocchi di codice, con il pulsante **Copia** di Discord;
+   - **per telefono**: un messaggio per chiave, con dentro solo la chiave in testo semplice. Tieni premuto sul messaggio e scegli **Copia testo**: si copia esattamente quella chiave, senza altri caratteri. Sul telefono i blocchi di codice non hanno il pulsante Copia.
 
 Il comando si registra da solo a ogni avvio del bot: non serve nessun passaggio manuale.
 
@@ -51,7 +53,7 @@ Sul server, da root o con `sudo`, incolla questa riga:
 curl -fsSL https://raw.githubusercontent.com/joscuola11-gif/Discord-bots/claude/relaxed-cannon-kry1vq/deploy/install.sh | sudo bash
 ```
 
-Lo script (leggibile in `deploy/install.sh`) installa Node.js se manca, scarica il bot in `/opt/discord-bots`, ti chiede `DISCORD_TOKEN` e `GUILD_ID` e lo avvia come servizio systemd, anche dopo un riavvio del server. Se sei già root e `sudo` non esiste, togli `sudo` dalla riga. Rilanciandolo aggiorni il bot all'ultima versione.
+Lo script (leggibile in `deploy/install.sh`) installa Node.js se manca, scarica il bot in `/opt/discord-bots`, ti chiede `DISCORD_TOKEN` e `GUILD_ID` e lo avvia come servizio systemd, anche dopo un riavvio del server. Se sei già root e `sudo` non esiste, togli `sudo` dalla riga. Rilanciando la stessa riga aggiorni il bot all'ultima versione: la configurazione già salvata viene riusata e non chiede più nulla. Per cambiare token o ID del server, modifica `/opt/discord-bots/.env` e riavvia con `sudo systemctl restart discord-bot`.
 
 Comandi utili dopo l'installazione:
 
@@ -63,7 +65,7 @@ sudo systemctl stop discord-bot        # fermarlo
 
 ## Personalizzazione
 
-In `src/send-key.js`, l'array `FIELDS` contiene le etichette delle due caselle ("Testo 1" e "Testo 2") e le loro descrizioni: cambiale come preferisci. Ogni testo può essere lungo al massimo 900 caratteri (`MAX_LENGTH`).
+In `src/send-key.js`, l'array `FIELDS` contiene le etichette delle due caselle ("Delta Key" e "Arvyn Hub Key") e i loro suggerimenti: cambiali come preferisci. Ogni testo può essere lungo al massimo 700 caratteri (`MAX_LENGTH`).
 
 ## Test
 

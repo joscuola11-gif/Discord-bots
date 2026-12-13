@@ -12,13 +12,13 @@ const MODAL_ID = 'send-key-modal';
 
 // Le due caselle di testo del modulo. Cambia qui le etichette se vuoi.
 const FIELDS = [
-  { id: 'text1', label: 'Testo 1', placeholder: 'Scrivi il primo testo' },
-  { id: 'text2', label: 'Testo 2', placeholder: 'Scrivi il secondo testo' },
+  { id: 'text1', label: 'Delta Key', placeholder: 'Incolla la Delta Key' },
+  { id: 'text2', label: 'Arvyn Hub Key', placeholder: 'Incolla la Arvyn Hub Key' },
 ];
 
-// Discord accetta messaggi fino a 2000 caratteri: con due testi da max 900
-// più le intestazioni si resta sempre sotto il limite.
-const MAX_LENGTH = 900;
+// Discord accetta messaggi fino a 2000 caratteri: con due testi da max 700
+// più etichette e istruzioni si resta sotto il limite.
+const MAX_LENGTH = 700;
 const DISCORD_MESSAGE_LIMIT = 2000;
 
 const data = new SlashCommandBuilder()
@@ -43,16 +43,30 @@ function buildModal() {
   return modal;
 }
 
-// Mette il testo in un blocco di codice: su Discord ha il pulsante "Copia".
+// Mette il testo in un blocco di codice: su Discord da PC ha il pulsante "Copia".
 // Se il testo contiene ``` chiuderebbe il blocco in anticipo, quindi in quel
 // caso si inserisce uno zero-width space tra i backtick.
 function toCodeBlock(text) {
-  const safe = text.replaceAll('```', '`​`​`');
+  const safe = text.replaceAll('```', '`\u200b`\u200b`');
   return '```\n' + safe + '\n```';
 }
 
-function buildMessage(values) {
-  return FIELDS.map((field) => `**${field.label}**\n${toCodeBlock(values[field.id])}`).join('\n');
+// Messaggio per PC: i due testi in blocchi di codice, con il pulsante "Copia".
+function buildPcMessage(values) {
+  const blocks = FIELDS.map((field) => `**${field.label}**\n${toCodeBlock(values[field.id])}`);
+  const order = FIELDS.map((field) => field.label).join(', poi ');
+  return [
+    '💻 **Da PC:** usa il pulsante Copia nei blocchi qui sotto',
+    ...blocks,
+    `📱 **Da telefono:** tieni premuto su ciascun messaggio qui sotto e scegli Copia testo (prima ${order})`,
+  ].join('\n');
+}
+
+// Messaggi per telefono: uno per testo, con dentro solo il testo. Il tocco
+// lungo su un messaggio copia il suo contenuto così com'è, quindi qui non ci
+// sono blocchi di codice né etichette che finirebbero nella copia.
+function buildPhoneMessages(values) {
+  return FIELDS.map((field) => values[field.id]);
 }
 
 async function execute(interaction) {
@@ -73,10 +87,10 @@ async function handleModalSubmit(interaction) {
     return;
   }
 
-  const content = buildMessage(values);
+  const pcMessage = buildPcMessage(values);
 
   // Succede solo con testi pieni di ```, che l'escape allunga.
-  if (content.length > DISCORD_MESSAGE_LIMIT) {
+  if (pcMessage.length > DISCORD_MESSAGE_LIMIT) {
     await interaction.reply({
       content: 'I testi sono troppo lunghi per stare in un messaggio Discord. Accorciali e riprova.',
       flags: MessageFlags.Ephemeral,
@@ -84,11 +98,20 @@ async function handleModalSubmit(interaction) {
     return;
   }
 
-  // Messaggio pubblico nel canale dove è stato usato /send-key.
+  // Messaggi pubblici nel canale dove è stato usato /send-key, in ordine:
+  // prima quello per PC, poi uno per ogni testo per il telefono.
   await interaction.reply({
-    content,
+    content: pcMessage,
     allowedMentions: { parse: [] },
   });
+
+  for (const text of buildPhoneMessages(values)) {
+    await interaction.followUp({
+      content: text,
+      allowedMentions: { parse: [] },
+      flags: MessageFlags.SuppressEmbeds, // niente anteprime se il testo sembra un link
+    });
+  }
 }
 
 module.exports = {
@@ -99,7 +122,8 @@ module.exports = {
   DISCORD_MESSAGE_LIMIT,
   data,
   buildModal,
-  buildMessage,
+  buildPcMessage,
+  buildPhoneMessages,
   toCodeBlock,
   execute,
   handleModalSubmit,

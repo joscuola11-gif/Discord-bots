@@ -6,7 +6,8 @@
 #   curl -fsSL https://raw.githubusercontent.com/joscuola11-gif/Discord-bots/claude/relaxed-cannon-kry1vq/deploy/install.sh | sudo bash
 #
 # Lo script chiede DISCORD_TOKEN e GUILD_ID. Se li passi già come variabili
-# d'ambiente non chiede nulla. Si può rilanciare senza problemi per aggiornare.
+# d'ambiente, o se esiste già un .env di una installazione precedente, non
+# chiede nulla. Si può rilanciare senza problemi per aggiornare.
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/joscuola11-gif/Discord-bots.git}"
@@ -35,6 +36,14 @@ ask() { # ask NOME "domanda" [nascosto]
   value="$(printf '%s' "$value" | tr -d '[:space:]')"
   printf -v "$name" '%s' "$value"
 }
+
+# Rilancio per aggiornare: se esiste già una configurazione e non ne passi una
+# nuova, si riusa quella salvata e non si chiede più nulla.
+if [ -z "${DISCORD_TOKEN:-}" ] && [ -z "${GUILD_ID:-}" ] && [ -f "$APP_DIR/.env" ]; then
+  DISCORD_TOKEN="$(sed -n 's/^DISCORD_TOKEN=//p' "$APP_DIR/.env" | head -n1)"
+  GUILD_ID="$(sed -n 's/^GUILD_ID=//p' "$APP_DIR/.env" | head -n1)"
+  echo "Trovata una configurazione esistente in $APP_DIR/.env: la riuso."
+fi
 
 ask DISCORD_TOKEN "Incolla il DISCORD_TOKEN (non si vede mentre scrivi) e premi Invio: " hidden
 ask GUILD_ID "Incolla l'ID del server (GUILD_ID) e premi Invio: "
